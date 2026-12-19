@@ -22,4 +22,21 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+// Notify app if token becomes invalid/expired
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401 && localStorage.getItem('campusconnect_token')) {
+      const requestUrl = error.config?.url || '';
+      if (!requestUrl.includes('/auth/login') && !requestUrl.includes('/auth/change-password')) {
+        window.dispatchEvent(new CustomEvent('campusconnect:unauthorized'));
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
+export const extractErrorMessage = (error, fallback = 'Something went wrong. Please try again.') =>
+  error?.response?.data?.message || error?.message || fallback;
+
 export default api;
