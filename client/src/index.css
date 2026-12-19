@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  /* CampusConnect Brand Palette: Navy Blue + Electric Blue */
+  --color-navy-950: #060f24;
+  --color-navy-900: #0b1938;
+  --color-navy-800: #112650;
+  --color-navy-700: #19356d;
+  --color-navy-600: #22468f;
+  --color-electric-500: #2563eb;
+  --color-electric-400: #3b82f6;
+  --color-electric-600: #1d4ed8;
+  --color-electric-100: #dbeafe;
+  --color-electric-50: #eff6ff;
+
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #f8fafc;
+    color: #0f172a;
+  }
+
+  button,
+  a {
+    cursor: pointer;
+  }
+}
