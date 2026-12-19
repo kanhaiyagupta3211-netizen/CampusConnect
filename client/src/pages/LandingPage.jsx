@@ -21,7 +21,8 @@ import {
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Button from '../components/Button';
-import api from '../services/api';
+import { metaService } from '../services/endpoints';
+import { useAuth } from '../context/AuthContext';
 
 const features = [
   {
@@ -146,13 +147,19 @@ export default function LandingPage() {
   const [activeStage, setActiveStage] = useState(0);
   const [openFaq, setOpenFaq] = useState(0);
   const [apiStatus, setApiStatus] = useState('checking');
+  const [publicStats, setPublicStats] = useState(null);
+  const { isAuthenticated, isAdmin } = useAuth();
 
   useEffect(() => {
     let mounted = true;
-    api
-      .get('/health')
-      .then(() => {
-        if (mounted) setApiStatus('online');
+    metaService
+      .getMeta()
+      .then(({ data }) => {
+        if (!mounted) return;
+        setApiStatus('online');
+        if (data?.publicStats) {
+          setPublicStats(data.publicStats);
+        }
       })
       .catch(() => {
         if (mounted) setApiStatus('offline');
@@ -213,13 +220,22 @@ export default function LandingPage() {
                 </p>
 
                 <div className="flex flex-wrap items-center gap-4 pt-1">
-                  <Button to="/register" variant="primary" size="lg">
-                    Report a Campus Issue
-                    <ArrowRight className="w-4 h-4" />
-                  </Button>
-                  <Button to="/login" variant="outlineLight" size="lg">
-                    Sign in to Dashboard
-                  </Button>
+                  {isAuthenticated ? (
+                    <Button to={isAdmin ? '/admin' : '/dashboard'} variant="primary" size="lg">
+                      Go to Dashboard
+                      <ArrowRight className="w-4 h-4" />
+                    </Button>
+                  ) : (
+                    <>
+                      <Button to="/register" variant="primary" size="lg">
+                        Report a Campus Issue
+                        <ArrowRight className="w-4 h-4" />
+                      </Button>
+                      <Button to="/login" variant="outlineLight" size="lg">
+                        Sign in to Dashboard
+                      </Button>
+                    </>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 text-xs sm:text-sm text-slate-400">
@@ -307,6 +323,40 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
+
+        {/* Real Live Public Stats (rendered ONLY when MongoDB returns real counts) */}
+        {publicStats && (
+          <section className="bg-navy-900 text-white border-b border-white/10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
+                <div className="space-y-1">
+                  <p className="text-3xl sm:text-4xl font-extrabold text-white">
+                    {publicStats.totalComplaints}
+                  </p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Complaints Logged
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-3xl sm:text-4xl font-extrabold text-electric-400">
+                    {publicStats.resolvedComplaints}
+                  </p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Issues Resolved
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-3xl sm:text-4xl font-extrabold text-emerald-400">
+                    {publicStats.totalStudents}
+                  </p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Active Students
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Tech Strip */}
         <section className="bg-white border-b border-slate-200">

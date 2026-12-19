@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Menu, X, ArrowRight } from 'lucide-react';
 import Logo from './Logo';
 import Button from './Button';
+import { useAuth } from '../context/AuthContext';
 
 const navLinks = [
   { label: 'Features', href: '#features' },
@@ -13,6 +14,8 @@ const navLinks = [
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { isAuthenticated, isAdmin } = useAuth();
+  const dashboardPath = isAdmin ? '/admin' : '/dashboard';
 
   return (
     <header className="sticky top-0 z-50 bg-white/85 backdrop-blur-lg border-b border-slate-200/80">
@@ -34,13 +37,22 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
-          <Button to="/login" variant="ghost" size="sm">
-            Sign in
-          </Button>
-          <Button to="/register" variant="primary" size="sm">
-            Get Started
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Button>
+          {isAuthenticated ? (
+            <Button to={dashboardPath} variant="primary" size="sm">
+              Dashboard
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Button>
+          ) : (
+            <>
+              <Button to="/login" variant="ghost" size="sm">
+                Sign in
+              </Button>
+              <Button to="/register" variant="primary" size="sm">
+                Get Started
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Button>
+            </>
+          )}
         </div>
 
         <button
@@ -67,25 +79,40 @@ export default function Navbar() {
             </a>
           ))}
           <div className="pt-3 mt-2 border-t border-slate-100 flex flex-col gap-2">
-            <Button
-              to="/login"
-              variant="outline"
-              size="md"
-              className="w-full"
-              onClick={() => setMobileOpen(false)}
-            >
-              Sign in
-            </Button>
-            <Button
-              to="/register"
-              variant="primary"
-              size="md"
-              className="w-full"
-              onClick={() => setMobileOpen(false)}
-            >
-              Get Started
-              <ArrowRight className="w-4 h-4" />
-            </Button>
+            {isAuthenticated ? (
+              <Button
+                to={dashboardPath}
+                variant="primary"
+                size="md"
+                className="w-full"
+                onClick={() => setMobileOpen(false)}
+              >
+                Dashboard
+                <ArrowRight className="w-4 h-4" />
+              </Button>
+            ) : (
+              <>
+                <Button
+                  to="/login"
+                  variant="outline"
+                  size="md"
+                  className="w-full"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Sign in
+                </Button>
+                <Button
+                  to="/register"
+                  variant="primary"
+                  size="md"
+                  className="w-full"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Get Started
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+              </>
+            )}
           </div>
         </div>
       )}
