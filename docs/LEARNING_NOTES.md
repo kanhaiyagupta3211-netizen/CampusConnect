@@ -98,3 +98,59 @@ In upcoming phases, we will create Mongoose schemas (`User`, `Complaint`, `Notif
 
 **Q4: What is the difference between MVC and putting everything in `server.js`?**
 > MVC (Model-View-Controller) separates data structure (`models/`), business logic (`controllers/` & `services/`), and URL routing (`routes/`). This makes code readable, reusable, and easier to debug or scale.
+
+
+---
+
+## Phase 2: Frontend Design & Landing Page
+
+### 1. What Was Implemented?
+We designed and built a modern, responsive, SaaS-style landing page for **CampusConnect** using the Navy Blue + Electric Blue design system:
+- Reusable UI components (`Logo`, `Button`, `Navbar`, `Footer`).
+- Sticky responsive navigation bar with mobile menu drawer.
+- Hero section with a live API connection indicator (calling real `GET /api/health` — no fake metrics) and an interactive 4-stage Complaint Lifecycle Preview.
+- Core Capabilities grid, How It Works workflow section, Student vs. Administrator role comparison, interactive FAQ accordion, and CTA banner.
+- Client-side routing via **React Router DOM** (`/`, `/login`, `/register`, plus wildcard fallback redirect).
+
+### 2. Which Files Were Created / Updated?
+- `client/src/components/Logo.jsx` — Brand mark combining a Lucide icon and styled typography.
+- `client/src/components/Button.jsx` — Reusable button/link component with style variants (`primary`, `navy`, `outline`, `outlineLight`, `ghost`) and sizes.
+- `client/src/components/Navbar.jsx` — Sticky translucent header with anchor links and mobile toggle menu.
+- `client/src/components/Footer.jsx` — Multi-column dark Navy footer.
+- `client/src/pages/LandingPage.jsx` — Main public landing page.
+- `client/src/pages/AuthPlaceholderPage.jsx` — Temporary route target for `/login` and `/register` (replaced in Phase 3).
+- `client/src/App.jsx` — Configured `BrowserRouter` and application routes.
+- `client/src/index.css` — Added smooth scrolling and `.hero-grid` background utility.
+
+### 3. Which Technologies Were Used & Why?
+| Technology | Role | Why We Chose It |
+| --- | --- | --- |
+| **React Router DOM v7** | Client-side routing | Lets users navigate between `/`, `/login`, and `/register` without full page reloads. |
+| **Tailwind CSS v4** | Design system | Rapid responsive layouts using custom theme tokens (`navy-900`, `electric-500`). |
+| **Lucide React** | Icons | Lightweight, consistent SVG icons that scale cleanly on high-DPI screens. |
+| **Axios** | Health status check | Reuses our centralized `api` instance to display real backend reachability. |
+
+### 4. How Does the Feature Work?
+- Clicking any stage button in the hero's **Complaint Lifecycle** card updates React state (`activeStage`), dynamically showing that stage's icon, summary, and detail text.
+- Clicking an FAQ question toggles `openFaq`, smoothly expanding or collapsing the answer.
+- On mount, `useEffect` calls `GET /api/health` with a `mounted` cleanup flag to avoid updating state if the component unmounts early.
+
+### 5. How Does Frontend Connect to Backend?
+The landing page reuses `client/src/services/api.js` (`api.get('/health')`) to display whether the Express API is currently online or offline — proving real end-to-end connectivity without showing fake dashboard statistics.
+
+### 6. How Does MongoDB Store and Retrieve Data?
+Phase 2 is focused on the public UI and routing layer. No new database collections were added yet; MongoDB persistence begins in **Phase 3** with the `User` model.
+
+### 7. Important Code Explanations
+- **Polymorphic `Button` component**: If you pass a `to` prop, it renders a React Router `<Link>`; if you pass `href`, it renders an `<a>`; otherwise it renders a `<button>`. This keeps styling uniform everywhere while maintaining proper HTML semantics and accessibility.
+- **Cleanup flag in `useEffect`**: Setting `let mounted = true` and returning `() => { mounted = false; }` prevents stale state updates when a user navigates away before an API request finishes.
+
+### 8. Viva Questions & Answers
+**Q1: What is the difference between `<a href="/login">` and React Router's `<Link to="/login">`?**
+> `<a href>` triggers a full browser page reload and re-downloads JavaScript. `<Link to>` updates the URL using the History API and swaps only the changed React component, making navigation instant.
+
+**Q2: Why do we use reusable components like `Button` and `Logo`?**
+> Reusability keeps code DRY (Don't Repeat Yourself). If the brand color or button padding changes, we edit one file instead of hunting across dozens of pages.
+
+**Q3: Why didn't we display fake analytics numbers on the landing page?**
+> Showing realistic-looking hardcoded statistics misleads users and violates real data integrity. Instead, the landing page highlights real product workflow and connects the status badge directly to `/api/health`.
