@@ -31,6 +31,15 @@ const allowedOrigins = config.clientUrl
   .map((url) => url.trim())
   .filter(Boolean);
 
+if (config.nodeEnv === 'development') {
+  if (!allowedOrigins.includes('http://localhost:5173')) {
+    allowedOrigins.push('http://localhost:5173');
+  }
+  if (!allowedOrigins.includes('http://127.0.0.1:5173')) {
+    allowedOrigins.push('http://127.0.0.1:5173');
+  }
+}
+
 app.use(
   cors({
     origin: (origin, callback) => {

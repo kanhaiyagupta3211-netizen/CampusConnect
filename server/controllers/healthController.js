@@ -15,7 +15,9 @@ export const getHealthStatus = (req, res) => {
     success: true,
     service: 'CampusConnect API',
     status: 'ok',
+    server: 'running',
     database: DB_STATES[readyState] || 'unknown',
+    databaseConnected: readyState === 1,
     authConfigured: isJwtConfigured(),
     timestamp: new Date().toISOString(),
   });

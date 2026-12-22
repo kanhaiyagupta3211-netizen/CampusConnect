@@ -48,9 +48,13 @@ export const extractErrorMessage = (error, fallback = 'Something went wrong. Ple
   if (
     error?.message === 'Network Error' ||
     !error?.response ||
-    [502, 504].includes(error?.response?.status)
+    [502, 503, 504].includes(error?.response?.status)
   ) {
-    return 'Cannot reach the CampusConnect backend server. Start the backend (`npm --prefix server run dev`) and try again.';
+    return 'Cannot reach the CampusConnect backend server. Start the backend (`npm --prefix server run dev`) and make sure MongoDB is configured in server/.env.';
+  }
+
+  if (error?.response?.status === 500) {
+    return 'Server error (500). Make sure the backend server is running on port 5000 and check its terminal logs.';
   }
 
   return error?.message || fallback;
