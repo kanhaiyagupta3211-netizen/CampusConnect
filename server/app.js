@@ -14,6 +14,7 @@ import userRoutes from './routes/userRoutes.js';
 import activityLogRoutes from './routes/activityLogRoutes.js';
 import analyticsRoutes from './routes/analyticsRoutes.js';
 import { notFoundHandler, errorHandler } from './middleware/errorMiddleware.js';
+import { requireDatabase } from './middleware/dbMiddleware.js';
 
 const app = express();
 
@@ -66,13 +67,13 @@ app.get('/', (req, res) => {
 // API routes
 app.use('/api/health', healthRoutes);
 app.use('/api/meta', metaRoutes);
-app.use('/api/auth', authRoutes);
-app.use('/api/complaints', complaintRoutes);
-app.use('/api/notifications', notificationRoutes);
-app.use('/api/feedback', feedbackRoutes);
-app.use('/api/users', userRoutes);
-app.use('/api/activity-logs', activityLogRoutes);
-app.use('/api/analytics', analyticsRoutes);
+app.use('/api/auth', requireDatabase, authRoutes);
+app.use('/api/complaints', requireDatabase, complaintRoutes);
+app.use('/api/notifications', requireDatabase, notificationRoutes);
+app.use('/api/feedback', requireDatabase, feedbackRoutes);
+app.use('/api/users', requireDatabase, userRoutes);
+app.use('/api/activity-logs', requireDatabase, activityLogRoutes);
+app.use('/api/analytics', requireDatabase, analyticsRoutes);
 
 // Error handling middleware (must come after routes)
 app.use(notFoundHandler);

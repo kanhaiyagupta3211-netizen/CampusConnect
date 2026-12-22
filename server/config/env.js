@@ -1,6 +1,12 @@
+import path from 'path';
+import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 
-dotenv.config();
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Always load server/.env regardless of which folder the command is started from
+dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 
 const config = {
   port: process.env.PORT || 5000,
@@ -15,5 +21,11 @@ const config = {
     apiSecret: process.env.CLOUDINARY_API_SECRET || '',
   },
 };
+
+export const isJwtConfigured = () =>
+  Boolean(config.jwtSecret && config.jwtSecret !== 'your_long_random_jwt_secret_key');
+
+export const isMongoConfigured = () =>
+  Boolean(config.mongoUri && config.mongoUri !== 'your_mongodb_atlas_connection_string');
 
 export default config;

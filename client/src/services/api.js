@@ -4,6 +4,7 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -36,7 +37,23 @@ api.interceptors.response.use(
   }
 );
 
-export const extractErrorMessage = (error, fallback = 'Something went wrong. Please try again.') =>
-  error?.response?.data?.message || error?.message || fallback;
+export const extractErrorMessage = (error, fallback = 'Something went wrong. Please try again.') => {
+  const serverMessage = error?.response?.data?.message;
+  if (serverMessage) return serverMessage;
+
+  if (error?.code === 'ECONNABORTED') {
+    return 'Request timed out. Make sure the backend server and MongoDB are running.';
+  }
+
+  if (
+    error?.message === 'Network Error' ||
+    !error?.response ||
+    [502, 504].includes(error?.response?.status)
+  ) {
+    return 'Cannot reach the CampusConnect backend server. Start the backend (`npm --prefix server run dev`) and try again.';
+  }
+
+  return error?.message || fallback;
+};
 
 export default api;

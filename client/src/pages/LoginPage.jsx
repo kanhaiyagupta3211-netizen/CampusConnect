@@ -4,8 +4,11 @@ import { Eye, EyeOff, ArrowRight, ShieldCheck, CheckCircle2 } from 'lucide-react
 import toast from 'react-hot-toast';
 import Logo from '../components/Logo';
 import Button from '../components/Button';
+import ServerStatusBanner from '../components/ServerStatusBanner';
 import { useAuth } from '../context/AuthContext';
 import { extractErrorMessage } from '../services/api';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -21,19 +24,27 @@ export default function LoginPage() {
     e.preventDefault();
     setError('');
 
-    if (!form.email.trim() || !form.password) {
+    const trimmedEmail = form.email.trim();
+    if (!trimmedEmail || !form.password) {
       setError('Please enter both your email address and password.');
+      return;
+    }
+    if (!EMAIL_REGEX.test(trimmedEmail)) {
+      setError('Please enter a valid email address.');
       return;
     }
 
     setSubmitting(true);
     try {
-      const data = await login({ email: form.email.trim(), password: form.password });
+      const data = await login({ email: trimmedEmail, password: form.password });
       toast.success(data.message || 'Signed in successfully!');
       const fromPath = location.state?.from?.pathname;
-      const target =
-        fromPath || (data.user.role === 'admin' ? '/admin' : '/dashboard');
-      navigate(target, { replace: true });
+      const defaultTarget = data.user.role === 'admin' ? '/admin' : '/dashboard';
+      const safeFrom =
+        fromPath && !(data.user.role !== 'admin' && fromPath.startsWith('/admin'))
+          ? fromPath
+          : defaultTarget;
+      navigate(safeFrom, { replace: true });
     } catch (err) {
       const msg = extractErrorMessage(err, 'Unable to sign in. Please verify your credentials.');
       setError(msg);
@@ -100,6 +111,8 @@ export default function LoginPage() {
               Sign in to access your CampusConnect portal.
             </p>
           </div>
+
+          <ServerStatusBanner />
 
           <form
             onSubmit={handleSubmit}

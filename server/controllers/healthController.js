@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { isJwtConfigured } from '../config/env.js';
 
 const DB_STATES = {
   0: 'disconnected',
@@ -15,6 +16,7 @@ export const getHealthStatus = (req, res) => {
     service: 'CampusConnect API',
     status: 'ok',
     database: DB_STATES[readyState] || 'unknown',
+    authConfigured: isJwtConfigured(),
     timestamp: new Date().toISOString(),
   });
 };

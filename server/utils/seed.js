@@ -13,8 +13,8 @@
  *
  * This script is NEVER imported or executed by server.js in production.
  */
-import dotenv from 'dotenv';
 import mongoose from 'mongoose';
+import config, { isMongoConfigured } from '../config/env.js';
 import User from '../models/User.js';
 import Complaint from '../models/Complaint.js';
 import Notification from '../models/Notification.js';
@@ -22,16 +22,13 @@ import Feedback from '../models/Feedback.js';
 import ActivityLog from '../models/ActivityLog.js';
 import { generateComplaintId } from './generateComplaintId.js';
 
-dotenv.config();
-
 const runSeed = async () => {
-  const mongoUri = process.env.MONGO_URI;
-  if (!mongoUri || mongoUri === 'your_mongodb_atlas_connection_string') {
+  if (!isMongoConfigured()) {
     console.error('[Seed] MONGO_URI is missing in server/.env. Aborting seed.');
     process.exit(1);
   }
 
-  await mongoose.connect(mongoUri);
+  await mongoose.connect(config.mongoUri);
   console.log('[Seed] Connected to MongoDB.');
 
   const adminEmail = (process.env.SEED_ADMIN_EMAIL || 'admin@campusconnect.edu').toLowerCase();
