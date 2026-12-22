@@ -13,7 +13,7 @@ export const COMPLAINT_CATEGORIES = [
 
 export const COMPLAINT_PRIORITIES = ['Low', 'Medium', 'High', 'Urgent'];
 
-export const COMPLAINT_STATUSES = ['Pending', 'Assigned', 'In Progress', 'Resolved'];
+export const COMPLAINT_STATUSES = ['Pending', 'Assigned', 'In Progress', 'Resolved', 'Rejected'];
 
 export const CAMPUS_BUILDINGS = [
   'Academic Block A',

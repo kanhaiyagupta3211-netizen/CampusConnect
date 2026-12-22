@@ -1,4 +1,4 @@
-import { ClipboardList, UserCheck, Wrench, CheckCircle2 } from 'lucide-react';
+import { ClipboardList, UserCheck, Wrench, CheckCircle2, XCircle } from 'lucide-react';
 import { formatDateTime } from '../utils/formatters';
 
 const STAGES = [
@@ -9,10 +9,13 @@ const STAGES = [
 ];
 
 export default function StatusTimeline({ currentStatus = 'Pending', statusHistory = [] }) {
-  const currentIndex = Math.max(
-    0,
-    STAGES.findIndex((s) => s.key === currentStatus)
-  );
+  const isRejected = currentStatus === 'Rejected';
+  const currentIndex = isRejected
+    ? -1
+    : Math.max(
+        0,
+        STAGES.findIndex((s) => s.key === currentStatus)
+      );
 
   // Map latest history record per stage for timestamps and notes
   const historyByStatus = {};
@@ -22,6 +25,19 @@ export default function StatusTimeline({ currentStatus = 'Pending', statusHistor
 
   return (
     <div className="space-y-6">
+      {isRejected && (
+        <div className="flex items-start gap-3 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-800">
+          <XCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+          <div>
+            <p className="font-bold">This complaint was rejected</p>
+            <p className="mt-0.5">
+              {historyByStatus.Rejected?.note ||
+                'Check the administrator resolution note and update history below for details.'}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Horizontal stepper */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 relative">
         {STAGES.map((stage, idx) => {

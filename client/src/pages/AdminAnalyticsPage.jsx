@@ -31,7 +31,7 @@ import Button from '../components/Button';
 import { analyticsService } from '../services/endpoints';
 import { extractErrorMessage } from '../services/api';
 
-const PIE_COLORS = ['#f59e0b', '#0ea5e9', '#6366f1', '#10b981'];
+const PIE_COLORS = ['#f59e0b', '#0ea5e9', '#6366f1', '#10b981', '#e11d48'];
 const PRIORITY_COLORS = ['#e11d48', '#f97316', '#2563eb', '#64748b'];
 
 export default function AdminAnalyticsPage() {

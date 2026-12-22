@@ -18,6 +18,7 @@ export const getHealthStatus = (req, res) => {
     server: 'running',
     database: DB_STATES[readyState] || 'unknown',
     databaseConnected: readyState === 1,
+    databaseName: readyState === 1 ? mongoose.connection.name : null,
     authConfigured: isJwtConfigured(),
     timestamp: new Date().toISOString(),
   });

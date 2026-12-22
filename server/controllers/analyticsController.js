@@ -95,6 +95,7 @@ export const getAnalyticsOverview = asyncHandler(async (req, res) => {
     Assigned: 0,
     'In Progress': 0,
     Resolved: 0,
+    Rejected: 0,
   };
   let totalComplaints = 0;
 
@@ -123,6 +124,7 @@ export const getAnalyticsOverview = asyncHandler(async (req, res) => {
       assignedComplaints: statusMap.Assigned,
       inProgressComplaints: statusMap['In Progress'],
       resolvedComplaints: statusMap.Resolved,
+      rejectedComplaints: statusMap.Rejected,
       resolutionRate:
         totalComplaints > 0
           ? Number(((statusMap.Resolved / totalComplaints) * 100).toFixed(1))

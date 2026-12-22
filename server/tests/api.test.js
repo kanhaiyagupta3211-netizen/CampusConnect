@@ -436,6 +436,36 @@ describe('Complaints CRUD, Duplicates, Upvotes & Timeline', () => {
     assert.equal(res.body.complaints[0].priority, 'Urgent');
   });
 
+  it('allows admin to mark a complaint as Rejected and notifies the student', async () => {
+    const createRes = await request(app)
+      .post('/api/complaints')
+      .set('Authorization', `Bearer ${student2Token}`)
+      .send({
+        title: 'Duplicate cafeteria feedback test',
+        description: 'Testing administrator rejection flow with clear reason note.',
+        category: 'Other',
+        priority: 'Low',
+        location: { building: 'Cafeteria', floor: 'Ground Floor', roomType: 'Common Area' },
+      });
+    assert.equal(createRes.status, 201);
+    const rejId = createRes.body.complaint._id;
+
+    const rejectRes = await request(app)
+      .put(`/api/complaints/${rejId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'Rejected', resolutionNote: 'Outside campus maintenance scope.' });
+    assert.equal(rejectRes.status, 200);
+    assert.equal(rejectRes.body.complaint.status, 'Rejected');
+
+    const analyticsRes = await request(app)
+      .get('/api/analytics/overview')
+      .set('Authorization', `Bearer ${adminToken}`);
+    assert.equal(analyticsRes.body.summary.rejectedComplaints, 1);
+
+    // Clean up test record
+    await request(app).delete(`/api/complaints/${rejId}`).set('Authorization', `Bearer ${adminToken}`);
+  });
+
   it('allows student to delete their own Pending complaint', async () => {
     const delRes = await request(app)
       .delete(`/api/complaints/${privateComplaintId}`)

@@ -292,6 +292,7 @@ export const getMyComplaintStats = asyncHandler(async (req, res) => {
     Assigned: 0,
     'In Progress': 0,
     Resolved: 0,
+    Rejected: 0,
   };
   let total = 0;
 
@@ -308,6 +309,7 @@ export const getMyComplaintStats = asyncHandler(async (req, res) => {
       assigned: byStatus.Assigned,
       inProgress: byStatus['In Progress'],
       resolved: byStatus.Resolved,
+      rejected: byStatus.Rejected,
       unreadNotifications,
       upvotedByMe: upvotedCount,
       byCategory: categoryAgg.map((item) => ({ category: item._id, count: item.count })),
@@ -337,7 +339,7 @@ export const getDuplicateSuggestions = asyncHandler(async (req, res) => {
 
   const query = {
     isPublic: true,
-    status: { $ne: 'Resolved' },
+    status: { $nin: ['Resolved', 'Rejected'] },
     $or: orConditions,
   };
   if (excludeId && mongoose.Types.ObjectId.isValid(excludeId)) {
@@ -538,7 +540,9 @@ export const updateComplaint = asyncHandler(async (req, res) => {
         note?.trim() ||
         (complaint.status === 'Resolved'
           ? complaint.resolutionNote || 'Complaint marked as Resolved.'
-          : `Status updated to ${complaint.status}.`);
+          : complaint.status === 'Rejected'
+            ? complaint.resolutionNote || 'Complaint was reviewed and Rejected.'
+            : `Status updated to ${complaint.status}.`);
 
       complaint.statusHistory.push({
         status: complaint.status,
@@ -552,11 +556,15 @@ export const updateComplaint = asyncHandler(async (req, res) => {
         title:
           complaint.status === 'Resolved'
             ? `${complaint.complaintId} Resolved`
-            : `${complaint.complaintId} Status Updated`,
+            : complaint.status === 'Rejected'
+              ? `${complaint.complaintId} Rejected`
+              : `${complaint.complaintId} Status Updated`,
         message:
           complaint.status === 'Resolved'
             ? `Your complaint "${complaint.title}" has been resolved. You can now rate the resolution.`
-            : `Your complaint "${complaint.title}" is now "${complaint.status}".`,
+            : complaint.status === 'Rejected'
+              ? `Your complaint "${complaint.title}" was rejected.${complaint.resolutionNote ? ` Reason: ${complaint.resolutionNote}` : ''}`
+              : `Your complaint "${complaint.title}" is now "${complaint.status}".`,
         type: complaint.status === 'Resolved' ? 'resolved' : 'status_update',
         relatedComplaint: complaint._id,
       });
