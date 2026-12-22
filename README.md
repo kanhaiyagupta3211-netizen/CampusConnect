@@ -1,4 +1,4 @@
-﻿# CampusConnect
+# CampusConnect
 
 **Smart Campus Service & Complaint Management Platform**
 
