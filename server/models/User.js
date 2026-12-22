@@ -59,6 +59,14 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.index({ role: 1, isActive: 1 });
+// Prevent duplicate student roll numbers while allowing empty values on legacy/admin accounts
+userSchema.index(
+  { rollNumber: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { rollNumber: { $type: 'string', $gt: '' } },
+  }
+);
 
 userSchema.pre('save', async function hashPassword(next) {
   if (!this.isModified('password')) return next();

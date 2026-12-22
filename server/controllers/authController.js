@@ -8,20 +8,31 @@ import { logActivity } from '../services/activityService.js';
 // @access  Public
 export const register = asyncHandler(async (req, res) => {
   const { name, email, password, department, rollNumber } = req.body;
+  const normalizedEmail = email.toLowerCase().trim();
+  const normalizedRoll = (rollNumber || '').trim().toUpperCase();
 
-  const existingUser = await User.findOne({ email: email.toLowerCase().trim() });
+  if (!normalizedRoll || normalizedRoll.length < 2) {
+    throw new AppError('Roll number is required (at least 2 characters).', 400);
+  }
+
+  const existingUser = await User.findOne({ email: normalizedEmail });
   if (existingUser) {
     throw new AppError('An account with this email address already exists.', 409);
+  }
+
+  const existingRoll = await User.findOne({ rollNumber: normalizedRoll });
+  if (existingRoll) {
+    throw new AppError('An account with this roll number already exists.', 409);
   }
 
   // Strictly hardcode role to 'student' to prevent privilege escalation
   const user = await User.create({
     name: name.trim(),
-    email: email.toLowerCase().trim(),
+    email: normalizedEmail,
     password,
     role: 'student',
     department: department?.trim() || 'CSE Data Science',
-    rollNumber: rollNumber?.trim().toUpperCase() || '',
+    rollNumber: normalizedRoll,
   });
 
   const token = generateToken(user._id, user.role);
@@ -103,7 +114,19 @@ export const updateProfile = asyncHandler(async (req, res) => {
 
   if (name !== undefined) user.name = name.trim();
   if (department !== undefined) user.department = department.trim();
-  if (rollNumber !== undefined) user.rollNumber = rollNumber.trim().toUpperCase();
+  if (rollNumber !== undefined) {
+    const normalizedRoll = rollNumber.trim().toUpperCase();
+    if (normalizedRoll && normalizedRoll !== user.rollNumber) {
+      const existingRoll = await User.findOne({
+        rollNumber: normalizedRoll,
+        _id: { $ne: user._id },
+      });
+      if (existingRoll) {
+        throw new AppError('Another account already uses this roll number.', 409);
+      }
+    }
+    user.rollNumber = normalizedRoll;
+  }
   if (profileImage !== undefined) user.profileImage = profileImage.trim();
 
   await user.save();

@@ -18,7 +18,13 @@ export const errorHandler = (err, req, res, next) => {
   if (err.code === 11000) {
     statusCode = 409;
     const duplicateField = Object.keys(err.keyValue || {})[0] || 'field';
-    message = `A record with this ${duplicateField} already exists.`;
+    const friendlyNames = {
+      email: 'email address',
+      rollNumber: 'roll number',
+      complaintId: 'complaint ID',
+    };
+    const label = friendlyNames[duplicateField] || duplicateField;
+    message = `A record with this ${label} already exists.`;
   }
 
   // Mongoose schema validation error

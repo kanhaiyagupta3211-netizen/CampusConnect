@@ -4,9 +4,12 @@ import { Eye, EyeOff, ArrowRight, ShieldAlert, CheckCircle2 } from 'lucide-react
 import toast from 'react-hot-toast';
 import Logo from '../components/Logo';
 import Button from '../components/Button';
+import ServerStatusBanner from '../components/ServerStatusBanner';
 import { useAuth } from '../context/AuthContext';
 import { DEPARTMENTS } from '../utils/constants';
 import { extractErrorMessage } from '../services/api';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -32,8 +35,12 @@ export default function RegisterPage() {
       setError('Please enter your full name (at least 2 characters).');
       return;
     }
-    if (!form.email.trim().includes('@')) {
-      setError('Please enter a valid email address.');
+    if (!EMAIL_REGEX.test(form.email.trim())) {
+      setError('Please enter a valid college email address.');
+      return;
+    }
+    if (form.rollNumber.trim().length < 2) {
+      setError('Please enter your college roll number.');
       return;
     }
     if (form.password.length < 6) {
@@ -126,6 +133,8 @@ export default function RegisterPage() {
             </p>
           </div>
 
+          <ServerStatusBanner />
+
           <form
             onSubmit={handleSubmit}
             className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7 space-y-4"
@@ -189,11 +198,12 @@ export default function RegisterPage() {
 
               <div className="space-y-1">
                 <label htmlFor="rollNumber" className="block text-xs font-semibold text-navy-900">
-                  Roll Number
+                  Roll Number *
                 </label>
                 <input
                   id="rollNumber"
                   type="text"
+                  required
                   value={form.rollNumber}
                   onChange={(e) => setForm({ ...form, rollNumber: e.target.value })}
                   placeholder="e.g., DS2025014"

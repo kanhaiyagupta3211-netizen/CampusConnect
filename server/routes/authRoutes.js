@@ -36,7 +36,10 @@ router.post(
       .isLength({ min: 6 })
       .withMessage('Password must be at least 6 characters long.'),
     body('department').optional().trim().isLength({ max: 100 }),
-    body('rollNumber').optional().trim().isLength({ max: 30 }),
+    body('rollNumber')
+      .trim()
+      .isLength({ min: 2, max: 30 })
+      .withMessage('Roll number is required (2–30 characters).'),
   ],
   validateRequest,
   register
