@@ -188,7 +188,6 @@ export const getComplaints = asyncHandler(async (req, res) => {
     newest: { createdAt: -1 },
     oldest: { createdAt: 1 },
     most_upvoted: { upvoteCount: -1, createdAt: -1 },
-    priority: { priority: 1, createdAt: -1 },
   };
   const sortOption = sortMap[sort] || sortMap.newest;
 
@@ -196,19 +195,55 @@ export const getComplaints = asyncHandler(async (req, res) => {
   const limitNum = Math.min(50, Math.max(1, parseInt(limit, 10) || 10));
   const skip = (pageNum - 1) * limitNum;
 
-  const [complaints, total] = await Promise.all([
-    Complaint.find(filter)
-      .sort(sortOption)
-      .skip(skip)
-      .limit(limitNum)
-      .populate('createdBy', 'name email department rollNumber role')
-      .populate('assignedTo', 'name email department role'),
-    Complaint.countDocuments(filter),
-  ]);
+  let complaints;
+  let total;
+
+  if (sort === 'priority') {
+    // Sort by real urgency weight (Urgent -> High -> Medium -> Low)
+    const [aggRows, countTotal] = await Promise.all([
+      Complaint.aggregate([
+        { $match: filter },
+        {
+          $addFields: {
+            priorityWeight: {
+              $switch: {
+                branches: [
+                  { case: { $eq: ['$priority', 'Urgent'] }, then: 4 },
+                  { case: { $eq: ['$priority', 'High'] }, then: 3 },
+                  { case: { $eq: ['$priority', 'Medium'] }, then: 2 },
+                  { case: { $eq: ['$priority', 'Low'] }, then: 1 },
+                ],
+                default: 0,
+              },
+            },
+          },
+        },
+        { $sort: { priorityWeight: -1, createdAt: -1 } },
+        { $skip: skip },
+        { $limit: limitNum },
+      ]),
+      Complaint.countDocuments(filter),
+    ]);
+    complaints = await Complaint.populate(aggRows, [
+      { path: 'createdBy', select: 'name email department rollNumber role' },
+      { path: 'assignedTo', select: 'name email department role' },
+    ]);
+    total = countTotal;
+  } else {
+    [complaints, total] = await Promise.all([
+      Complaint.find(filter)
+        .sort(sortOption)
+        .skip(skip)
+        .limit(limitNum)
+        .populate('createdBy', 'name email department rollNumber role')
+        .populate('assignedTo', 'name email department role'),
+      Complaint.countDocuments(filter),
+    ]);
+  }
 
   const userIdStr = req.user._id.toString();
   const formatted = complaints.map((c) => {
-    const obj = c.toObject();
+    const obj = typeof c.toObject === 'function' ? c.toObject() : c;
     obj.hasUpvoted = (obj.upvotes || []).some((id) => id.toString() === userIdStr);
     obj.upvoteCount = (obj.upvotes || []).length;
     return obj;

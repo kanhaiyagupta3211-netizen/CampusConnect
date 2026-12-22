@@ -103,6 +103,7 @@ export default function FilterPanel({ filters, onChange, onReset, showBuilding =
               <option value="newest">Newest first</option>
               <option value="oldest">Oldest first</option>
               <option value="most_upvoted">Most upvoted</option>
+              <option value="priority">Highest priority</option>
             </select>
           </div>
 

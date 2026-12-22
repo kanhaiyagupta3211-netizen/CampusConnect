@@ -194,7 +194,9 @@ export default function ComplaintDetailPage() {
     }
   };
 
-  const isOwner = complaint && user && complaint.createdBy?._id === user.id;
+  const isOwner =
+    Boolean(complaint && user) &&
+    String(complaint.createdBy?._id || complaint.createdBy?.id) === String(user.id || user._id);
   const canEdit = isOwner && complaint.status === 'Pending' && !isAdmin;
   const canDelete = isAdmin || (isOwner && complaint.status === 'Pending');
   const canGiveFeedback =
