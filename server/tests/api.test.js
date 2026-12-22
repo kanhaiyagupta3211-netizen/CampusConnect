@@ -120,9 +120,37 @@ describe('Authentication, Profile & RBAC Security', () => {
     const res = await request(app).post('/api/auth/register').send({
       name: 'Duplicate Riya',
       email: 'riya@test.edu',
+      rollNumber: 'DS2025998',
       password: 'Password123',
     });
     assert.equal(res.status, 409);
+  });
+
+  it('rejects duplicate roll number registration with 409', async () => {
+    const res = await request(app).post('/api/auth/register').send({
+      name: 'Another Student',
+      email: 'another@test.edu',
+      rollNumber: 'ds2025001', // case-insensitive duplicate of Riya's rollNumber
+      password: 'Password123',
+    });
+    assert.equal(res.status, 409);
+  });
+
+  it('rejects missing roll number or invalid email with 400', async () => {
+    const missingRoll = await request(app).post('/api/auth/register').send({
+      name: 'No Roll',
+      email: 'noroll@test.edu',
+      password: 'Password123',
+    });
+    assert.equal(missingRoll.status, 400);
+
+    const badEmail = await request(app).post('/api/auth/register').send({
+      name: 'Bad Email',
+      email: 'not-an-email',
+      rollNumber: 'DS2025777',
+      password: 'Password123',
+    });
+    assert.equal(badEmail.status, 400);
   });
 
   it('rejects wrong password with 401', async () => {
@@ -147,7 +175,7 @@ describe('Authentication, Profile & RBAC Security', () => {
     assert.equal(res.body.user.password, undefined);
   });
 
-  it('updates profile safely without allowing role escalation', async () => {
+  it('updates profile safely without allowing role escalation or duplicate roll number', async () => {
     const res = await request(app)
       .put('/api/auth/profile')
       .set('Authorization', `Bearer ${studentToken}`)
@@ -155,6 +183,12 @@ describe('Authentication, Profile & RBAC Security', () => {
     assert.equal(res.status, 200);
     assert.equal(res.body.user.name, 'Riya P.');
     assert.equal(res.body.user.role, 'student');
+
+    const dupRoll = await request(app)
+      .put('/api/auth/profile')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ rollNumber: 'IT2025008' });
+    assert.equal(dupRoll.status, 409);
   });
 
   it('blocks student from admin analytics/users/activity/feedback endpoints with 403', async () => {
@@ -369,6 +403,37 @@ describe('Complaints CRUD, Duplicates, Upvotes & Timeline', () => {
     assert.ok(logsRes.body.logs.length >= 4);
     assert.equal(usersRes.status, 200);
     assert.equal(usersRes.body.users.length, 3);
+  });
+
+  it('returns 404 for unknown or invalid complaint IDs', async () => {
+    const res = await request(app)
+      .get('/api/complaints/invalid-id-xyz')
+      .set('Authorization', `Bearer ${studentToken}`);
+    assert.equal(res.status, 404);
+  });
+
+  it('prevents student from changing administrative status or resolutionNote', async () => {
+    const res = await request(app)
+      .put(`/api/complaints/${privateComplaintId}`)
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({
+        status: 'Resolved',
+        resolutionNote: 'Fake self-resolved note',
+        assignedTo: adminId,
+      });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.complaint.status, 'Pending');
+    assert.equal(res.body.complaint.resolutionNote, '');
+    assert.equal(res.body.complaint.assignedTo, null);
+  });
+
+  it('sorts complaints by urgency weight when sort=priority', async () => {
+    const res = await request(app)
+      .get('/api/complaints?scope=all&sort=priority')
+      .set('Authorization', `Bearer ${adminToken}`);
+    assert.equal(res.status, 200);
+    assert.ok(res.body.complaints.length >= 2);
+    assert.equal(res.body.complaints[0].priority, 'Urgent');
   });
 
   it('allows student to delete their own Pending complaint', async () => {
