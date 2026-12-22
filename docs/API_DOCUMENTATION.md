@@ -26,7 +26,7 @@ Errors return:
 
 | Method | Endpoint | Auth | Description |
 | --- | --- | --- | --- |
-| `GET` | `/health` | Public | Returns API status and MongoDB connection state (`connected`, `disconnected`, etc.) |
+| `GET` | `/health` | Public | Returns `server: "running"`, `database`, `databaseConnected`, `databaseName`, and `authConfigured` separately (never exposes secrets) |
 | `GET` | `/meta` | Public | Returns campus dropdown constants (`categories`, `priorities`, `statuses`, `buildings`, `floors`, `roomTypes`) and real `publicStats` when MongoDB is connected |
 
 ---
@@ -153,7 +153,7 @@ Response `200 OK`:
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| `GET` | `/analytics/overview` | MongoDB aggregation pipelines returning `summary` (`totalComplaints`, `pendingComplaints`, `assignedComplaints`, `inProgressComplaints`, `resolvedComplaints`, `resolutionRate`, `avgResolutionHours`, `totalUpvotes`, `avgRating`, `totalReviews`, `totalUsers`, `totalStudents`), `charts` (`statusDistribution`, `byCategory`, `byLocation`, `byPriority`, `monthlyTrends`), and `recentActivity`. |
+| `GET` | `/analytics/overview` | MongoDB aggregation pipelines returning `summary` (`totalComplaints`, `pendingComplaints`, `assignedComplaints`, `inProgressComplaints`, `resolvedComplaints`, `rejectedComplaints`, `resolutionRate`, `avgResolutionHours`, `totalUpvotes`, `avgRating`, `totalReviews`, `totalUsers`, `totalStudents`), `charts` (`statusDistribution`, `byCategory`, `byLocation`, `byPriority`, `monthlyTrends`), and `recentActivity`. |
 
 ---
 
